@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N1CE Circle — Ongoing Email System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       N1CE · Glass UI · Ongoing System presentation
+       ========================================================= */
+    :root {
+      --bg: #06060a;
+      --bg-soft: #0d0d12;
+      --text: #f6f6f8;
+      --text-dim: #a0a0ae;
+      --text-hushed: #5e5e6c;
+      --text-faint: #353540;
+
+      --mango: #ff5600;
+      --mango-bright: #ff7a33;
+      --mango-glow: rgba(255, 86, 0, 0.4);
+      --mango-soft: rgba(255, 86, 0, 0.1);
+      --mango-line: rgba(255, 86, 0, 0.25);
+
+      --melon: #a1d745;
+      --wintergreen: #37bc96;
+      --purple-punch: #e2003f;
+      --peach: #ff9846;
+      --sweden-blue: #2833e5;
+      --sweden-yellow: #ffd500;
+
+      --glass-bg: rgba(255, 255, 255, 0.035);
+      --glass-bg-strong: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-spec: rgba(255, 255, 255, 0.18);
+      --glass-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.07) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+        0 24px 48px -16px rgba(0, 0, 0, 0.55),
+        0 4px 12px -4px rgba(0, 0, 0, 0.3);
+
+      --font-brand: "Anton", Impact, sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-tight: "Inter Tight", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    /* Ambient backdrop */
+    .backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.55; will-change: transform; }
+    .orb.mango { top: -5%; right: -5%; width: 48vw; height: 48vw; background: radial-gradient(circle, rgba(255, 86, 0, 0.35), transparent 60%); animation: drift1 24s ease-in-out infinite; }
+    .orb.blue { top: 40%; left: -15%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(40, 51, 229, 0.22), transparent 60%); animation: drift2 30s ease-in-out infinite; }
+    .orb.wintergreen { bottom: -10%; right: 10%; width: 42vw; height: 42vw; background: radial-gradient(circle, rgba(55, 188, 150, 0.18), transparent 60%); animation: drift3 28s ease-in-out infinite; }
+    .orb.peach { bottom: 20%; left: 30%; width: 34vw; height: 34vw; background: radial-gradient(circle, rgba(255, 152, 70, 0.14), transparent 60%); animation: drift4 32s ease-in-out infinite; }
+    @keyframes drift1 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-6vw, 4vh) scale(1.12); } }
+    @keyframes drift2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(5vw, -3vh) scale(1.15); } }
+    @keyframes drift3 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-4vw, -5vh) scale(0.9); } }
+    @keyframes drift4 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(3vw, 4vh) scale(1.08); } }
+
+    .noise {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.03; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    }
+
+    .progress-bar { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100; background: rgba(255, 255, 255, 0.04); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--mango), var(--mango-bright)); width: 0%; transition: width 0.15s linear; box-shadow: 0 0 10px var(--mango-glow); }
+
+    /* Fixed chrome */
+    .brand {
+      position: fixed; top: 22px; left: 24px; z-index: 60;
+      padding: 10px 18px; display: flex; align-items: baseline; gap: 10px;
+      background: rgba(10, 10, 14, 0.5);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      box-shadow: var(--glass-shadow);
+    }
+    .brand .wm { font-family: var(--font-brand); font-size: 16px; letter-spacing: 2px; color: var(--text); }
+    .brand .wm .s { color: var(--mango); font-style: italic; }
+    .brand .tag { font-size: 10px; letter-spacing: 2px; color: var(--text-hushed); text-transform: uppercase; font-weight: 500; }
+
+    .side-nav {
+      position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 50;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 8px;
+      background: rgba(10, 10, 14, 0.5);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 100px;
+      box-shadow: var(--glass-shadow);
+    }
+    .nav-dot {
+      position: relative; width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16); cursor: pointer;
+      transition: all 0.35s var(--ease);
+    }
+    .nav-dot:hover { background: rgba(255, 255, 255, 0.4); transform: scale(1.2); }
+    .nav-dot.active { background: var(--mango); height: 22px; border-radius: 6px; box-shadow: 0 0 10px var(--mango-glow); }
+    .nav-dot .lbl {
+      position: absolute; right: calc(100% + 14px); top: 50%; transform: translateY(-50%);
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text); white-space: nowrap;
+      padding: 6px 12px; background: rgba(15, 15, 20, 0.85);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border); border-radius: 6px;
+      opacity: 0; transition: opacity 0.2s var(--ease); pointer-events: none;
+      font-weight: 500;
+    }
+    .nav-dot:hover .lbl { opacity: 1; }
+
+    /* Sections */
+    .section { position: relative; z-index: 2; padding: 110px 80px; min-height: 80vh; display: flex; align-items: center; }
+    .section-inner { width: 100%; max-width: 1180px; margin: 0 auto; }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.95s var(--ease), transform 0.95s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal:nth-child(2) { transition-delay: 0.1s; }
+    .reveal:nth-child(3) { transition-delay: 0.2s; }
+    .reveal:nth-child(4) { transition-delay: 0.3s; }
+    .reveal:nth-child(5) { transition-delay: 0.4s; }
+
+    /* Typography */
+    .kicker {
+      font-size: 10px; letter-spacing: 3.5px; text-transform: uppercase;
+      color: var(--mango); font-weight: 600; margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 7px 14px;
+      background: var(--mango-soft);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--mango-line); border-radius: 100px;
+    }
+    .kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mango); box-shadow: 0 0 8px var(--mango-glow); }
+
+    h1.brand-head, h2.brand-head {
+      font-family: var(--font-brand); font-weight: 400;
+      line-height: 0.95; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text);
+    }
+    h1.brand-head { font-size: clamp(44px, 6vw, 82px); }
+    h2.brand-head { font-size: clamp(32px, 4.2vw, 52px); line-height: 1; letter-spacing: 1.2px; }
+    h1.brand-head em, h2.brand-head em { font-style: normal; color: var(--mango); }
+
+    p.lede { font-size: 16px; line-height: 1.65; color: var(--text-dim); max-width: 620px; margin-top: 20px; font-weight: 400; }
+    .mono { font-family: var(--font-mono); }
+
+    /* =========================================================
+       1 · OPENING — Premium cover
+       ========================================================= */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Real N1CE logo on cover */
+    .cover-logo {
+      width: 220px;
+      height: auto;
+      display: block;
+      margin-bottom: 52px;
+      filter: drop-shadow(0 0 40px rgba(255, 86, 0, 0.28)) drop-shadow(0 6px 20px rgba(0, 0, 0, 0.5));
+      animation: logoGlow 4s ease-in-out infinite;
+    }
+    @keyframes logoGlow {
+      0%, 100% { filter: drop-shadow(0 0 30px rgba(255, 86, 0, 0.25)) drop-shadow(0 6px 20px rgba(0, 0, 0, 0.5)); }
+      50% { filter: drop-shadow(0 0 50px rgba(255, 86, 0, 0.45)) drop-shadow(0 6px 20px rgba(0, 0, 0, 0.5)); }
+    }
+
+    @keyframes markBreathe {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 0 50px var(--mango-glow), 0 10px 30px rgba(0,0,0,0.5); }
+      50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 80px var(--mango-glow), 0 10px 30px rgba(0,0,0,0.5); }
+    }
+    @keyframes markRing {
+      0% { opacity: 0.35; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    .cover h1 {
+      margin-bottom: 28px;
+    }
+
+    .cover-sub {
+      font-size: 15px;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 64px;
+      line-height: 1.6;
+    }
+
+    .cover-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 10px;
+      color: var(--text-hushed);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .cover-divider::before, .cover-divider::after {
+      content: '';
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, var(--text-faint), transparent);
+    }
+    .cover-divider .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--mango);
+      box-shadow: 0 0 8px var(--mango);
+    }
+
+    .cover-scroll {
+      position: absolute;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-hushed);
+      text-transform: uppercase;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: scrollHint 2s ease-in-out infinite;
+    }
+    .cover-scroll .arrow {
+      width: 1px;
+      height: 24px;
+      background: linear-gradient(to bottom, var(--mango), transparent);
+    }
+    @keyframes scrollHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
+      50% { transform: translateX(-50%) translateY(4px); opacity: 1; }
+    }
+
+    /* =========================================================
+       2 · PIPELINE (5 stages)
+       ========================================================= */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 7px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      margin-top: 48px;
+    }
+    .pipeline::before {
+      content: '';
+      position: absolute; top: 0; left: 14px; right: 14px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-spec), transparent);
+    }
+
+    .pipe-stage {
+      padding: 24px 18px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      position: relative;
+      transition: all 0.35s var(--ease);
+    }
+    .pipe-stage:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--mango-line);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px -14px var(--mango-glow);
+    }
+
+    .pipe-stage .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 1.6px;
+      color: var(--mango);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .pipe-stage .pipe-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--mango-soft);
+      border: 1px solid var(--mango-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mango);
+      margin-bottom: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .pipe-stage h4 {
+      font-family: var(--font-brand);
+      font-size: 19px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 400;
+    }
+
+    .pipe-stage .pipe-sub {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 1.4px;
+      color: var(--mango);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .pipe-stage p {
+      font-size: 11.5px;
+      color: var(--text-hushed);
+      line-height: 1.55;
+    }
+
+    .pipe-stage .pipe-arrow {
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--mango);
+      opacity: 0.75;
+      z-index: 3;
+    }
+    .pipe-stage:last-child .pipe-arrow { display: none; }
+
+    /* =========================================================
+       3 · CADENCE
+       ========================================================= */
+    .cadence-wrap {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 44px;
+      align-items: flex-start;
+    }
+
+    .cal {
+      padding: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      position: relative;
+    }
+    .cal::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-spec), transparent); }
+
+    .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .cal-top .m { font-family: var(--font-brand); font-size: 22px; letter-spacing: 1px; text-transform: uppercase; }
+    .cal-top .sub { font-size: 10px; color: var(--text-hushed); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dh { font-size: 9px; letter-spacing: 1.2px; color: var(--text-faint); text-align: center; padding: 6px 0; text-transform: uppercase; font-weight: 600; }
+    .cal-c {
+      aspect-ratio: 1; background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 7px; padding: 5px 7px;
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--text-hushed);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: all 0.25s var(--ease);
+      position: relative;
+    }
+    .cal-c.has-send {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    .cal-c:hover { border-color: var(--mango-line); background: rgba(255, 86, 0, 0.05); transform: scale(1.05); }
+    .cal-c.empty { background: transparent; border-color: transparent; }
+    .cal-c.empty:hover { border-color: transparent; background: transparent; transform: none; }
+    .cal-dot {
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      box-shadow: 0 0 6px currentColor;
+    }
+    .cal-dot.d-flavor    { background: var(--mango); color: var(--mango); }
+    .cal-dot.d-news      { background: var(--wintergreen); color: var(--wintergreen); }
+    .cal-dot.d-community { background: var(--melon); color: var(--melon); }
+    .cal-dot.d-story     { background: var(--purple-punch); color: var(--purple-punch); }
+    .cal-dot.d-culture   { background: var(--peach); color: var(--peach); }
+
+    .cal-count {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-hushed);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .cal-count strong { color: var(--mango); font-family: var(--font-mono); }
+
+    .rotation-info h3 { font-family: var(--font-brand); font-size: 28px; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; margin-bottom: 14px; }
+    .rotation-info h3 em { font-style: normal; color: var(--mango); }
+    .rotation-info p { font-size: 13.5px; color: var(--text-dim); line-height: 1.65; margin-bottom: 24px; }
+
+    .rot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rot {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 18px 14px 22px;
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.35s var(--ease);
+    }
+    .rot::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--c);
+      box-shadow: 0 0 10px var(--c);
+    }
+    .rot::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 100%;
+      background: radial-gradient(ellipse at right, var(--c), transparent 70%);
+      opacity: 0.08;
+      pointer-events: none;
+    }
+    .rot:hover {
+      transform: translateX(-3px);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--c);
+    }
+    .rot:hover::after { opacity: 0.15; }
+
+    .rot .rot-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .rot .rot-name {
+      font-family: var(--font-brand);
+      font-size: 15px;
+      letter-spacing: 0.8px;
+      color: var(--text);
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+    .rot .rot-desc {
+      font-size: 11px;
+      color: var(--text-hushed);
+      letter-spacing: 0.3px;
+    }
+
+    .rot .rot-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--c);
+      font-weight: 600;
+      padding: 5px 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--c);
+      border-radius: 100px;
+      letter-spacing: 0.4px;
+    }
+
+    /* =========================================================
+       4 · DASHBOARD (Control Center)
+       ========================================================= */
+    .dash-wrap {
+      margin-top: 44px;
+      max-width: 960px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .dm-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dm-live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      background: rgba(55, 188, 150, 0.1);
+      border: 1px solid rgba(55, 188, 150, 0.35);
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 1.6px;
+      color: var(--wintergreen);
+      font-weight: 600;
+    }
+    .dm-live-chip .d {
+      width: 5px; height: 5px;
+      background: var(--wintergreen);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--wintergreen);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    .dm-overlooked {
+      margin-top: 14px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .dm-overlooked-lbl {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      color: var(--mango);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .dm-sub-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dm-sm {
+      padding: 16px 18px;
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      transition: all 0.3s var(--ease);
+    }
+    .dm-sm:hover {
+      background: rgba(0, 0, 0, 0.35);
+      border-color: var(--mango-line);
+      transform: translateY(-2px);
+    }
+
+    .sm-lbl {
+      font-size: 9.5px;
+      letter-spacing: 1.6px;
+      color: var(--text-hushed);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .sm-val {
+      font-family: var(--font-brand);
+      font-size: 28px;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+
+    .sm-unit {
+      font-size: 14px;
+      color: var(--mango);
+      margin-left: 1px;
+      opacity: 0.85;
+    }
+
+    .sm-hint {
+      font-size: 10.5px;
+      color: var(--text-faint);
+      letter-spacing: 0.3px;
+    }
+    .sm-hint.good { color: var(--wintergreen); }
+
+    .dash-mock {
+      padding: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      box-shadow: var(--glass-shadow); position: relative;
+    }
+    .dash-mock::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-spec), transparent); }
+
+    .dm-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--glass-border); margin-bottom: 16px; }
+    .dm-head .t { font-family: var(--font-brand); font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+    .dm-pills { display: flex; gap: 6px; }
+    .dm-pill {
+      padding: 4px 9px; border-radius: 100px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      font-size: 9px; color: var(--text-dim);
+      display: flex; align-items: center; gap: 5px; letter-spacing: 0.5px;
+    }
+    .dm-pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--wintergreen); box-shadow: 0 0 6px var(--wintergreen); }
+
+    .dm-queue {
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--mango-line);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .dm-queue .qh {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--mango);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+    .dm-queue .qh-count {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 3px 8px;
+      background: var(--mango);
+      color: #fff;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+    .dm-queue .qi {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    .dm-queue .qi:last-child { margin-bottom: 0; }
+    .dm-queue .qi-type {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      padding: 2px 6px;
+      background: var(--mango-soft);
+      color: var(--mango);
+      border-radius: 4px;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    .dm-queue .qi-title { flex: 1; color: var(--text); font-weight: 500; }
+    .dm-queue .qi-score { font-family: var(--font-mono); font-size: 10px; color: var(--mango); letter-spacing: 0.5px; }
+    .dm-queue .qi-actions { display: flex; gap: 4px; }
+    .dm-queue .qi-btn {
+      width: 20px; height: 20px;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+    }
+    .dm-queue .qi-btn.approve { background: var(--wintergreen); color: #fff; }
+    .dm-queue .qi-btn.reject { background: rgba(255, 255, 255, 0.05); color: var(--text-hushed); }
+
+    .dm-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .dm-metric {
+      padding: 16px 18px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px; position: relative; overflow: hidden;
+    }
+    .dm-metric::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--mango); box-shadow: 0 0 12px var(--mango-glow); }
+    .dm-metric.w::before { background: var(--wintergreen); box-shadow: 0 0 12px rgba(55, 188, 150, 0.4); }
+    .dm-metric .lbl { font-size: 9px; letter-spacing: 1.8px; color: var(--text-hushed); text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+    .dm-metric .val { font-family: var(--font-brand); font-size: 32px; color: var(--mango); line-height: 1; letter-spacing: 0.5px; }
+    .dm-metric.w .val { color: var(--wintergreen); }
+    .dm-metric .sb { font-size: 9.5px; color: var(--text-faint); margin-top: 6px; }
+
+    .dash-callouts { display: flex; flex-direction: column; gap: 14px; }
+    .dc {
+      display: flex; gap: 16px; padding: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      box-shadow: var(--glass-shadow); transition: all 0.35s var(--ease); position: relative;
+    }
+    .dc::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-spec), transparent); }
+    .dc:hover { transform: translateX(-4px); background: rgba(255, 255, 255, 0.05); border-color: var(--mango-line); }
+    .dc .dc-num { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--mango), var(--mango-bright)); color: #fff; font-family: var(--font-brand); font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 16px -4px var(--mango-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+    .dc .dc-t { font-size: 13px; color: var(--text); margin-bottom: 5px; font-family: var(--font-brand); letter-spacing: 0.5px; text-transform: uppercase; }
+    .dc .dc-d { font-size: 12px; color: var(--text-hushed); line-height: 1.55; }
+
+    /* =========================================================
+       REFERRAL LOOP — 5-step journey + leaderboard
+       ========================================================= */
+
+    /* Journey visualization */
+    .journey {
+      margin-top: 48px;
+      padding: 48px 40px 32px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .journey::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16px; right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-spec), transparent);
+    }
+
+    .jr-line-bg {
+      position: absolute;
+      top: calc(48px + 32px);
+      left: calc(10% + 40px);
+      right: calc(10% + 40px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--mango-line) 0%, var(--mango) 30%, var(--mango) 70%, var(--mango-line) 100%);
+      z-index: 1;
+      opacity: 0.8;
+    }
+
+    .journey-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .jr-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .jr-circle {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 86, 0, 0.18), rgba(6, 6, 10, 0.95));
+      border: 2px solid var(--mango);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mango);
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 0 24px var(--mango-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.35s var(--ease);
+    }
+
+    .jr-node:hover .jr-circle {
+      transform: scale(1.1) translateY(-3px);
+      background: linear-gradient(135deg, var(--mango), var(--mango-bright));
+      color: #fff;
+      box-shadow: 0 0 40px var(--mango-glow);
+    }
+
+    .jr-num {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 1.6px;
+      color: var(--mango);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .jr-title {
+      font-family: var(--font-brand);
+      font-size: 15px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .jr-desc {
+      font-size: 10.5px;
+      color: var(--text-hushed);
+      line-height: 1.5;
+    }
+
+    /* Leaderboard panel */
+    .referral-panel {
+      margin-top: 24px;
+      padding: 26px 30px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      position: relative;
+    }
+    .referral-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16px; right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-spec), transparent);
+    }
+
+    /* New total-count header */
+    .rp-total-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 22px;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .rp-total-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .rp-total-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--mango);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .rp-total-num {
+      font-family: var(--font-brand);
+      font-size: 56px;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .rp-total-sub {
+      font-size: 12.5px;
+      color: var(--text-hushed);
+      letter-spacing: 0.3px;
+    }
+    .rp-total-sub strong {
+      color: var(--wintergreen);
+      font-weight: 500;
+    }
+
+    .rp-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .rp-section-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-hushed);
+      margin-bottom: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Legacy .rp-head kept for back-compat; unused */
+    .rp-head { display: none; }
+    .rp-title, .rp-sub { }
+
+    .rp-draw-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 22px;
+      background: linear-gradient(135deg, var(--mango), var(--mango-bright));
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      border-radius: 100px;
+      cursor: pointer;
+      box-shadow: 0 0 24px -4px var(--mango-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.3s var(--ease);
+      text-transform: uppercase;
+    }
+    .rp-draw-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 0 32px -4px var(--mango-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .rp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rp-row {
+      display: grid;
+      grid-template-columns: 36px 36px 1fr 56px 130px;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      transition: all 0.3s var(--ease);
+    }
+    .rp-row:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.08);
+      transform: translateX(-2px);
+    }
+
+    .rp-rank {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-hushed);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .rp-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: var(--font-brand);
+      font-size: 11px;
+      letter-spacing: 0.3px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .rp-info { min-width: 0; }
+
+    .rp-name {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 7px;
+    }
+
+    .rp-bar-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .rp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mango-bright), var(--mango));
+      border-radius: 100px;
+      box-shadow: 0 0 8px var(--mango-glow);
+    }
+    .rp-bar-fill.close {
+      background: var(--peach);
+      box-shadow: 0 0 8px rgba(255, 152, 70, 0.4);
+    }
+
+    .rp-count {
+      font-family: var(--font-brand);
+      font-size: 22px;
+      color: var(--text);
+      line-height: 1;
+      text-align: right;
+      letter-spacing: 0.5px;
+    }
+
+    .rp-status {
+      padding: 6px 12px;
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .rp-status.eligible {
+      color: var(--wintergreen);
+      background: rgba(55, 188, 150, 0.1);
+      border: 1px solid rgba(55, 188, 150, 0.3);
+    }
+    .rp-status.close {
+      color: var(--peach);
+      background: rgba(255, 152, 70, 0.1);
+      border: 1px solid rgba(255, 152, 70, 0.3);
+    }
+
+    .rp-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .rp-foot-note {
+      font-size: 11px;
+      color: var(--text-hushed);
+      line-height: 1.5;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+    .rp-foot-note strong { color: var(--text); font-weight: 500; }
+
+    /* =========================================================
+       5 · ANALYTICS
+       ========================================================= */
+    .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px; }
+
+    .perf-group {
+      padding: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      box-shadow: var(--glass-shadow); position: relative;
+      transition: all 0.4s var(--ease);
+    }
+    .perf-group::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-spec), transparent); }
+    .perf-group:hover { border-color: var(--mango-line); transform: translateY(-3px); }
+
+    .perf-group-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .pgh-ic {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--mango-soft); border: 1px solid var(--mango-line);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--mango);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .pgh-t { font-family: var(--font-brand); font-size: 22px; letter-spacing: 1px; text-transform: uppercase; color: var(--text); font-weight: 400; }
+
+    .perf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .perf-stat {
+      padding: 16px 10px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px; text-align: center;
+      transition: all 0.3s var(--ease);
+    }
+    .perf-stat:hover { background: rgba(0, 0, 0, 0.35); border-color: var(--mango-line); }
+
+    .ps-num { font-family: var(--font-brand); font-size: 36px; color: var(--mango); line-height: 1; letter-spacing: 0.5px; margin-bottom: 7px; font-weight: 400; }
+    .ps-unit { font-size: 15px; color: var(--mango-bright); margin-left: 2px; opacity: 0.85; }
+    .ps-lbl { font-size: 10px; letter-spacing: 1px; color: var(--text-hushed); text-transform: uppercase; font-weight: 500; line-height: 1.35; }
+
+    .blast-viz {
+      margin-top: 32px;
+      padding: 36px 40px 32px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      position: relative;
+    }
+    .blast-viz::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16px; right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-spec), transparent);
+    }
+
+    .bv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 32px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .bv-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--mango);
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .bv-title {
+      font-family: var(--font-brand);
+      font-size: 28px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--text);
+      font-weight: 400;
+    }
+    .bv-title em { font-style: normal; color: var(--mango); }
+
+    .bv-hint {
+      font-size: 12.5px;
+      color: var(--text-hushed);
+      letter-spacing: 0.3px;
+      text-align: right;
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    .bv-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .bv-bar {
+      display: grid;
+      grid-template-columns: 130px 1fr 120px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .bv-bar-info { text-align: left; }
+
+    .bv-bar-num {
+      font-family: var(--font-brand);
+      font-size: 34px;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .bv-bar-lbl {
+      font-size: 10px;
+      color: var(--text-hushed);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .bv-bar-track {
+      height: 48px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .bv-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mango-bright), var(--mango));
+      border-radius: 100px;
+      box-shadow:
+        0 0 24px -6px var(--mango-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: width 1.4s var(--ease);
+      min-width: 8%;
+      position: relative;
+    }
+
+    .bv-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 50px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2));
+      border-radius: 0 100px 100px 0;
+    }
+
+    .bv-bar-result { text-align: right; }
+
+    .bv-bar-time {
+      font-family: var(--font-brand);
+      font-size: 32px;
+      color: var(--mango);
+      line-height: 1;
+      letter-spacing: 0.5px;
+      font-weight: 400;
+    }
+    .bv-bar-time .unit {
+      font-size: 15px;
+      color: var(--mango-bright);
+      opacity: 0.85;
+      margin-left: 3px;
+      letter-spacing: 0.3px;
+    }
+
+    .bv-bar-tier {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-hushed);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 7px;
+      font-weight: 600;
+    }
+
+    .bv-note {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: var(--text-hushed);
+      line-height: 1.6;
+      text-align: center;
+    }
+    .bv-note strong { color: var(--text); font-weight: 500; }
+
+    /* =========================================================
+       6 · CLOSE (professional)
+       ========================================================= */
+    .close-wrap {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Real N1CE logo on closing slide */
+    .close-logo {
+      width: 180px;
+      height: auto;
+      display: block;
+      margin: 0 auto 42px;
+      filter: drop-shadow(0 0 32px rgba(255, 86, 0, 0.28)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5));
+      animation: logoGlow 4s ease-in-out infinite;
+    }
+
+    .close-statement {
+      max-width: 560px;
+      margin: 32px auto 48px;
+      font-size: 15px;
+      color: var(--text-dim);
+      line-height: 1.75;
+      letter-spacing: 0.2px;
+      font-weight: 400;
+    }
+
+    .close-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .close-divider > span:not(.close-divider-dot) {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 86, 0, 0.35), transparent);
+    }
+    .close-divider-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--mango);
+      box-shadow: 0 0 10px var(--mango);
+    }
+
+    .close-thanks {
+      font-family: var(--font-brand);
+      font-size: 28px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 56px;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .close-thanks em {
+      font-style: normal;
+      color: var(--text);
+    }
+    .close-thanks-one {
+      color: var(--mango);
+      font-style: italic;
+    }
+
+    .close-footer {
+      display: flex; justify-content: center; align-items: center; gap: 18px;
+      padding: 14px 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 100px;
+      box-shadow: var(--glass-shadow); width: fit-content; margin: 0 auto;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-hushed); font-weight: 500; position: relative;
+    }
+    .close-footer::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-spec), transparent); }
+    .close-footer .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--mango); box-shadow: 0 0 6px var(--mango); }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 980px) {
+      .section { padding: 80px 28px; }
+      .cadence-wrap { grid-template-columns: 1fr; gap: 40px; }
+      .pipeline { grid-template-columns: 1fr 1fr; }
+      .perf-grid, .scale-row { grid-template-columns: 1fr; }
+      .dm-sub-metrics { grid-template-columns: repeat(2, 1fr); }
+      .bv-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .bv-hint { text-align: left; max-width: none; }
+      .bv-bar { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+      .bv-bar-info, .bv-bar-result { text-align: center; }
+      .side-nav { display: none; }
+      .journey-row { grid-template-columns: 1fr 1fr; gap: 24px; }
+      .jr-line-bg { display: none; }
+      .rp-row { grid-template-columns: 30px 36px 1fr auto; gap: 10px; }
+      .rp-row .rp-status { grid-column: 1 / -1; justify-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop">
+    <div class="orb mango"></div>
+    <div class="orb blue"></div>
+    <div class="orb wintergreen"></div>
+    <div class="orb peach"></div>
+  </div>
+  <div class="noise"></div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <nav class="side-nav">
+    <div class="nav-dot active" data-target="s1"><span class="lbl">Overview</span></div>
+    <div class="nav-dot" data-target="s2"><span class="lbl">The pipeline</span></div>
+    <div class="nav-dot" data-target="s3"><span class="lbl">The cadence</span></div>
+    <div class="nav-dot" data-target="s-referral"><span class="lbl">Referral loop</span></div>
+    <div class="nav-dot" data-target="s5"><span class="lbl">Analytics</span></div>
+    <div class="nav-dot" data-target="s6"><span class="lbl">Ready</span></div>
+  </nav>
+
+  <!-- ============================ 1 · OPENING (premium cover) ============================ -->
+  <section class="section" id="s1">
+    <div class="section-inner">
+      <div class="cover">
+        <img src="assets/logos/n1ce-logo-white.png" alt="N1CE" class="reveal cover-logo">
+        <h1 class="brand-head reveal">EMAIL SYSTEM<br><em>SETUP &amp; DEPLOYMENT.</em></h1>
+        <div class="cover-sub reveal">A complete recurring email infrastructure · Built for N1CE</div>
+        <div class="cover-divider reveal">
+          <span></span>
+          <span>Prepared for N1CE</span>
+          <span class="dot"></span>
+          <span>AI-Driven</span>
+          <span class="dot"></span>
+          <span>Human-Approved</span>
+          <span></span>
+        </div>
+        <div class="cover-scroll">
+          <span>Scroll</span>
+          <span class="arrow"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 2 · PIPELINE (5 stages) ============================ -->
+  <section class="section" id="s2">
+    <div class="section-inner">
+      <div class="reveal kicker">How it works</div>
+      <h2 class="brand-head reveal">FROM RESEARCH <em>TO INBOX.</em></h2>
+      <p class="lede reveal">Every recurring email goes through a five-stage pipeline — researched, written, ranked, reviewed, and only then sent. No guesswork at any step.</p>
+
+      <div class="pipeline reveal">
+        <!-- 01 RESEARCH -->
+        <div class="pipe-stage">
+          <div class="pipe-num">STAGE 01</div>
+          <div class="pipe-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="pipe-sub">STUDIES INPUTS</div>
+          <h4>Research</h4>
+          <p>Studies brand voice, past sends, and premium-brand patterns weekly.</p>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- 02 IDEATE -->
+        <div class="pipe-stage">
+          <div class="pipe-num">STAGE 02</div>
+          <div class="pipe-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-7 7c0 3 2 5 3 6 1 1 1 2 1 3h6c0-1 0-2 1-3 1-1 3-3 3-6a7 7 0 0 0-7-7z"/></svg>
+          </div>
+          <div class="pipe-sub">GENERATES IDEAS</div>
+          <h4>Ideate</h4>
+          <p>Produces five candidate concepts per content slot — topic, angle, copy direction.</p>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- 03 SELECT -->
+        <div class="pipe-stage">
+          <div class="pipe-num">STAGE 03</div>
+          <div class="pipe-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6l9-3 9 3M3 6v14M21 6v14M8 10v8M12 10v8M16 10v8M3 20h18"/></svg>
+          </div>
+          <div class="pipe-sub">WEIGHS OPTIONS</div>
+          <h4>Select</h4>
+          <p>Scores each idea against four criteria. Highest score becomes the draft.</p>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- 04 REVIEW (new) -->
+        <div class="pipe-stage">
+          <div class="pipe-num">STAGE 04</div>
+          <div class="pipe-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div class="pipe-sub">DEMO + APPROVAL</div>
+          <h4>Review</h4>
+          <p>Renders a full email demo and waits for your one-click approval before anything sends.</p>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- 05 DISPATCH -->
+        <div class="pipe-stage">
+          <div class="pipe-num">STAGE 05</div>
+          <div class="pipe-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+          <div class="pipe-sub">SCHEDULES · SENDS</div>
+          <h4>Dispatch</h4>
+          <p>If approved, queues on the calendar and delivers on the planned day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 3 · CADENCE ============================ -->
+  <section class="section" id="s3">
+    <div class="section-inner">
+      <div class="reveal kicker">The dispatch rhythm</div>
+      <h2 class="brand-head reveal">1–2 SENDS A WEEK.<br><em>ALWAYS PLANNED AHEAD.</em></h2>
+
+      <div class="cadence-wrap">
+        <div class="cal reveal">
+          <div class="cal-top">
+            <div class="m">June 2026</div>
+            <div class="sub">AI-planned · awaiting approval</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-count">
+            <span>This month</span>
+            <span><strong>7</strong> planned sends · <strong>5</strong> content types</span>
+          </div>
+        </div>
+
+        <div class="rotation-info reveal">
+          <h3>Five content types.<br><em>Always in rotation.</em></h3>
+          <p>The brain keeps the mix balanced — never two of the same type back to back. Approximate ratios shown, but real sends adapt to what the moment calls for.</p>
+          <div class="rot-list">
+            <div class="rot" style="--c: #ff5600;">
+              <div class="rot-body">
+                <div class="rot-name">Flavor</div>
+                <div class="rot-desc">Drops · previews · tasting stories</div>
+              </div>
+              <div class="rot-pct">30%</div>
+            </div>
+            <div class="rot" style="--c: #37bc96;">
+              <div class="rot-body">
+                <div class="rot-name">News</div>
+                <div class="rot-desc">Brand announcements · product updates</div>
+              </div>
+              <div class="rot-pct">20%</div>
+            </div>
+            <div class="rot" style="--c: #a1d745;">
+              <div class="rot-body">
+                <div class="rot-name">Community</div>
+                <div class="rot-desc">Member spotlights · city features</div>
+              </div>
+              <div class="rot-pct">20%</div>
+            </div>
+            <div class="rot" style="--c: #e2003f;">
+              <div class="rot-body">
+                <div class="rot-name">Story</div>
+                <div class="rot-desc">Heritage · craft · behind the brand</div>
+              </div>
+              <div class="rot-pct">15%</div>
+            </div>
+            <div class="rot" style="--c: #ff9846;">
+              <div class="rot-body">
+                <div class="rot-name">Culture</div>
+                <div class="rot-desc">Rituals · seasons · lifestyle tie-ins</div>
+              </div>
+              <div class="rot-pct">15%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ REFERRAL LOOP ============================ -->
+  <section class="section" id="s-referral">
+    <div class="section-inner">
+      <div class="reveal kicker">Referral + lottery loop</div>
+      <h2 class="brand-head reveal">GROW THE CIRCLE.<br><em>REWARD THE LOYAL.</em></h2>
+      <p class="lede reveal">A built-in referral system turns every Circle member into a growth channel. Their welcome email carries a unique referral link — two successful referrals unlocks an entry into the lottery. Winners get a real reward: the chance to meet Justin Gaethje in person.</p>
+
+      <!-- Five-step journey -->
+      <div class="journey reveal">
+        <div class="jr-line-bg"></div>
+        <div class="journey-row">
+          <div class="jr-node">
+            <div class="jr-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <div class="jr-num">01</div>
+            <div class="jr-title">Link Issued</div>
+            <div class="jr-desc">Unique referral link placed in the welcome email</div>
+          </div>
+
+          <div class="jr-node">
+            <div class="jr-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="jr-num">02</div>
+            <div class="jr-title">Friends Join</div>
+            <div class="jr-desc">Every signup through that link is tracked live</div>
+          </div>
+
+          <div class="jr-node">
+            <div class="jr-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            </div>
+            <div class="jr-num">03</div>
+            <div class="jr-title">2+ Unlocks</div>
+            <div class="jr-desc">Two successful referrals earns one lottery entry</div>
+          </div>
+
+          <div class="jr-node">
+            <div class="jr-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.2" fill="currentColor"/><circle cx="16.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="7.5" cy="16.5" r="1.2" fill="currentColor"/></svg>
+            </div>
+            <div class="jr-num">04</div>
+            <div class="jr-title">Lottery Draw</div>
+            <div class="jr-desc">One-click random pick of a handful of winners</div>
+          </div>
+
+          <div class="jr-node">
+            <div class="jr-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+            </div>
+            <div class="jr-num">05</div>
+            <div class="jr-title">The Reward</div>
+            <div class="jr-desc">Winners meet Justin Gaethje in person</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard chart — total members + top referrers -->
+      <div class="referral-panel reveal">
+        <div class="rp-total-head">
+          <div class="rp-total-info">
+            <div class="rp-total-lbl">CIRCLE CLUB · TOTAL MEMBERS</div>
+            <div class="rp-total-num">58,289</div>
+            <div class="rp-total-sub"><strong>31,912 members</strong> eligible for the next lottery draw</div>
+          </div>
+          <div class="rp-draw-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            RUN LOTTERY DRAW
+          </div>
+        </div>
+
+        <div class="rp-divider"></div>
+
+        <div class="rp-section-lbl">Top Referrers · Last 30 Days</div>
+
+        <div class="rp-list">
+          <div class="rp-row">
+            <div class="rp-rank">#1</div>
+            <div class="rp-avatar" style="background:#ff5600;">SK</div>
+            <div class="rp-info">
+              <div class="rp-name">Sarah Kelly</div>
+              <div class="rp-bar-track"><div class="rp-bar-fill" style="width:100%;"></div></div>
+            </div>
+            <div class="rp-count">6</div>
+            <div class="rp-status eligible">✓ ELIGIBLE</div>
+          </div>
+
+          <div class="rp-row">
+            <div class="rp-rank">#2</div>
+            <div class="rp-avatar" style="background:#37bc96;">MT</div>
+            <div class="rp-info">
+              <div class="rp-name">Marcus Thompson</div>
+              <div class="rp-bar-track"><div class="rp-bar-fill" style="width:83%;"></div></div>
+            </div>
+            <div class="rp-count">5</div>
+            <div class="rp-status eligible">✓ ELIGIBLE</div>
+          </div>
+
+          <div class="rp-row">
+            <div class="rp-rank">#3</div>
+            <div class="rp-avatar" style="background:#e2003f;">EL</div>
+            <div class="rp-info">
+              <div class="rp-name">Emma Lindqvist</div>
+              <div class="rp-bar-track"><div class="rp-bar-fill" style="width:50%;"></div></div>
+            </div>
+            <div class="rp-count">3</div>
+            <div class="rp-status eligible">✓ ELIGIBLE</div>
+          </div>
+
+          <div class="rp-row">
+            <div class="rp-rank">#4</div>
+            <div class="rp-avatar" style="background:#a1d745;color:#00462a;">JP</div>
+            <div class="rp-info">
+              <div class="rp-name">Jordan Park</div>
+              <div class="rp-bar-track"><div class="rp-bar-fill" style="width:33%;"></div></div>
+            </div>
+            <div class="rp-count">2</div>
+            <div class="rp-status eligible">✓ ELIGIBLE</div>
+          </div>
+
+          <div class="rp-row">
+            <div class="rp-rank">#5</div>
+            <div class="rp-avatar" style="background:#ff9846;color:#4a1b0c;">TR</div>
+            <div class="rp-info">
+              <div class="rp-name">Taylor Reyes</div>
+              <div class="rp-bar-track"><div class="rp-bar-fill close" style="width:17%;"></div></div>
+            </div>
+            <div class="rp-count">1</div>
+            <div class="rp-status close">1 AWAY</div>
+          </div>
+        </div>
+
+        <div class="rp-foot">
+          <div class="rp-foot-note">
+            Lives in the <strong>Referrals tab of the Control Center</strong> · leaderboard updates live · draw runs with one click · winners emailed automatically.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 5 · ANALYTICS ============================ -->
+  <section class="section" id="s5">
+    <div class="section-inner">
+      <div class="reveal kicker">System analytics</div>
+      <h2 class="brand-head reveal">THE NUMBERS <em>BEHIND THE WORK.</em></h2>
+      <p class="lede reveal">Every number you'd measure a recurring email system by. What the system does, how fast, how reliably, how smart.</p>
+
+      <div class="perf-grid reveal">
+        <div class="perf-group">
+          <div class="perf-group-head">
+            <div class="pgh-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <span class="pgh-t">Dispatch Speed</span>
+          </div>
+          <div class="perf-stats">
+            <div class="perf-stat">
+              <div class="ps-num">14<span class="ps-unit">/s</span></div>
+              <div class="ps-lbl">Sustained rate</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">~12<span class="ps-unit">m</span></div>
+              <div class="ps-lbl">10K list blast</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">1<span class="ps-unit">s</span></div>
+              <div class="ps-lbl">Approval → queued</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-group">
+          <div class="perf-group-head">
+            <div class="pgh-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-5"/></svg></div>
+            <span class="pgh-t">Volume</span>
+          </div>
+          <div class="perf-stats">
+            <div class="perf-stat">
+              <div class="ps-num">10<span class="ps-unit">K/d</span></div>
+              <div class="ps-lbl">Gmail tier</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">100<span class="ps-unit">K+</span></div>
+              <div class="ps-lbl">SES tier</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">∞</div>
+              <div class="ps-lbl">List ceiling</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-group">
+          <div class="perf-group-head">
+            <div class="pgh-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <span class="pgh-t">Reliability</span>
+          </div>
+          <div class="perf-stats">
+            <div class="perf-stat">
+              <div class="ps-num">99.9<span class="ps-unit">%</span></div>
+              <div class="ps-lbl">Uptime target</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">30<span class="ps-unit">s</span></div>
+              <div class="ps-lbl">Health checks</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">0</div>
+              <div class="ps-lbl">Manual sends</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-group">
+          <div class="perf-group-head">
+            <div class="pgh-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/></svg></div>
+            <span class="pgh-t">Intelligence</span>
+          </div>
+          <div class="perf-stats">
+            <div class="perf-stat">
+              <div class="ps-num">5</div>
+              <div class="ps-lbl">Ideas per slot</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">4</div>
+              <div class="ps-lbl">Scoring criteria</div>
+            </div>
+            <div class="perf-stat">
+              <div class="ps-num">60<span class="ps-unit">d</span></div>
+              <div class="ps-lbl">Planned ahead</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="blast-viz reveal">
+        <div class="bv-head">
+          <div>
+            <div class="bv-lbl">SEND TIMES AT SCALE</div>
+            <div class="bv-title">ONE CLICK TO <em>EVERY INBOX.</em></div>
+          </div>
+          <div class="bv-hint">
+            Approved email leaves the system and lands in every subscriber's inbox — in minutes, not hours.
+          </div>
+        </div>
+
+        <div class="bv-bars">
+          <div class="bv-bar">
+            <div class="bv-bar-info">
+              <div class="bv-bar-num">10K</div>
+              <div class="bv-bar-lbl">Subscribers</div>
+            </div>
+            <div class="bv-bar-track">
+              <div class="bv-bar-fill" style="width: 20%;"></div>
+            </div>
+            <div class="bv-bar-result">
+              <div class="bv-bar-time">12<span class="unit">min</span></div>
+              <div class="bv-bar-tier">Gmail tier</div>
+            </div>
+          </div>
+
+          <div class="bv-bar">
+            <div class="bv-bar-info">
+              <div class="bv-bar-num">50K</div>
+              <div class="bv-bar-lbl">Subscribers</div>
+            </div>
+            <div class="bv-bar-track">
+              <div class="bv-bar-fill" style="width: 85%;"></div>
+            </div>
+            <div class="bv-bar-result">
+              <div class="bv-bar-time">60<span class="unit">min</span></div>
+              <div class="bv-bar-tier">Gmail tier</div>
+            </div>
+          </div>
+
+          <div class="bv-bar">
+            <div class="bv-bar-info">
+              <div class="bv-bar-num">100K</div>
+              <div class="bv-bar-lbl">Subscribers</div>
+            </div>
+            <div class="bv-bar-track">
+              <div class="bv-bar-fill" style="width: 28%;"></div>
+            </div>
+            <div class="bv-bar-result">
+              <div class="bv-bar-time">17<span class="unit">min</span></div>
+              <div class="bv-bar-tier">SES tier</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bv-note">
+          <strong>SES</strong> (Amazon Simple Email Service) handles 100K+/day at a fraction of Gmail's latency — recommended once the Circle crosses 10K members. Swap is a one-line config change · no rebuild required.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 6 · CLOSE (professional) ============================ -->
+  <section class="section" id="s6">
+    <div class="section-inner close-wrap">
+      <img src="assets/logos/n1ce-logo-white.png" alt="N1CE" class="reveal close-logo">
+      <h1 class="brand-head reveal">THE CIRCLE,<br><em>ON AUTOPILOT.</em></h1>
+      <p class="close-statement reveal">
+        A system built to keep the Circle engaged with voice, craft, and timing — so N1CE stays focused on the brand, not the calendar.
+      </p>
+
+      <div class="close-divider reveal">
+        <span></span>
+        <span class="close-divider-dot"></span>
+        <span></span>
+      </div>
+
+      <div class="close-thanks reveal">THANK YOU, <em>N<span class="close-thanks-one">1</span>CE.</em></div>
+
+      <div class="close-footer reveal">
+        <span>Built for N<span style="color:var(--mango);font-style:italic;font-family:var(--font-brand);">1</span>CE</span>
+        <span class="dot"></span>
+        <span>May 2026</span>
+        <span class="dot"></span>
+        <span>Made by Sweden</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const progressFill = document.getElementById('progressFill');
+    const sections = document.querySelectorAll('.section');
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressFill.style.width = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) + '%';
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    navDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.getElementById(dot.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    const sectionIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navDots.forEach(d => d.classList.toggle('active', d.dataset.target === id));
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => sectionIO.observe(s));
+
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+
+    document.addEventListener('keydown', (e) => {
+      if (!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const idx = Array.from(sections).findIndex(s => {
+        const r = s.getBoundingClientRect();
+        return r.top <= window.innerHeight / 2 && r.bottom >= window.innerHeight / 2;
+      });
+      let target = idx;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') target = Math.min(sections.length - 1, idx + 1);
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') target = Math.max(0, idx - 1);
+      else if (e.key === 'Home') target = 0;
+      else if (e.key === 'End') target = sections.length - 1;
+      sections[target]?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Calendar — June 2026 with 1-2 random sends per week (mixed content types)
+    (function buildCalendar() {
+      const grid = document.getElementById('calGrid');
+      if (!grid) return;
+
+      ['S','M','T','W','T','F','S'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-dh';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      // June 2026 starts on a Monday.
+      // 1–2 random dates per week, varied content types:
+      //   Wk 1 (Jun 1–7):  Jun 2 (flavor),  Jun 5 (community)   = 2 sends
+      //   Wk 2 (Jun 8–14): Jun 11 (news)                         = 1 send
+      //   Wk 3 (Jun 15–21):Jun 16 (flavor), Jun 19 (story)      = 2 sends
+      //   Wk 4 (Jun 22–28):Jun 25 (culture)                      = 1 send
+      //   Wk 5 (Jun 29–30):Jun 30 (community)                    = 1 send
+      const campaigns = {
+        2:  'd-flavor',
+        5:  'd-community',
+        11: 'd-news',
+        16: 'd-flavor',
+        19: 'd-story',
+        25: 'd-culture',
+        30: 'd-community'
+      };
+
+      // June 1, 2026 is a Monday (index 1 in Sun-start grid)
+      for (let i = 0; i < 1; i++) {
+        const e = document.createElement('div');
+        e.className = 'cal-c empty';
+        grid.appendChild(e);
+      }
+      for (let d = 1; d <= 30; d++) {
+        const c = document.createElement('div');
+        c.className = 'cal-c' + (campaigns[d] ? ' has-send' : '');
+        const dotHtml = campaigns[d] ? `<div class="cal-dot ${campaigns[d]}"></div>` : '';
+        c.innerHTML = `<div>${dotHtml}</div><div style="text-align:right;">${d}</div>`;
+        grid.appendChild(c);
+      }
+    })();
+  </script>
+</body>
+</html>
